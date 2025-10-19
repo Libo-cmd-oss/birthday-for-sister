@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>给姐姐的生日祝福</title>
+    <style>
+        /* 基础样式 - 确保兼容性 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+            background: #000;
+            color: #fff;
+        }
+        
+        /* 主容器 */
+        .container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        
+        /* 烟花容器 */
+        .fireworks {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        
+        .firework {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        /* 文字效果 */
+        .text-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .birthday-text {
+            font-size: 42px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: transparent;
+            background: linear-gradient(45deg, #ff0066, #ffcc00, #00ccff, #ff00cc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            opacity: 0;
+        }
+        
+        .blessing-text {
+            font-size: 20px;
+            line-height: 1.6;
+            max-width: 90%;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            margin-bottom: 20px;
+        }
+        
+        .signature {
+            font-size: 22px;
+            font-style: italic;
+            color: #ff99cc;
+            opacity: 0;
+        }
+        
+        /* 蛋糕和照片区域 */
+        .content-area {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 3;
+            opacity: 0;
+            padding: 20px;
+        }
+        
+        .cake-container {
+            width: 200px;
+            height: 150px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .cake {
+            width: 160px;
+            height: 80px;
+            background: #ffb6c1;
+            border-radius: 10px 10px 0 0;
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .cake-top {
+            width: 180px;
+            height: 40px;
+            background: #ff99cc;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .candle {
+            width: 8px;
+            height: 30px;
+            background: #ffcc00;
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .flame {
+            width: 12px;
+            height: 20px;
+            background: #ff9900;
+            border-radius: 50% 50% 20% 20%;
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px #ff9900;
+        }
+        
+        .photo-frame {
+            width: 250px;
+            height: 250px;
+            border: 10px solid #ff99cc;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .photo-placeholder {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ff99cc, #cc99ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #fff;
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .decorations {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .heart, .star {
+            position: absolute;
+            font-size: 20px;
+            color: #ff3366;
+        }
+        
+        .star {
+            color: #ffcc00;
+        }
+        
+        .caption {
+            font-size: 18px;
+            color: #ff99cc;
+            text-align: center;
+        }
+        
+        /* 动画定义 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(10deg); }
+        }
+        
+        @keyframes textReveal {
+            0% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        @keyframes bigFirework {
+            0% { transform: translateY(100vh); opacity: 1; }
+            70% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(0); opacity: 0; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 2s forwards;
+        }
+        
+        .fade-out {
+            animation: fadeOut 2s forwards;
+        }
+        
+        .float-animation {
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        .text-reveal {
+            animation: textReveal 2s forwards;
+        }
+        
+        .big-firework {
+            animation: bigFirework 3s forwards;
+        }
+        
+        /* 加载提示 */
+        .loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            z-index: 100;
+            font-size: 20px;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载提示 -->
+    <div class="loading" id="loading">加载中，请稍候...</div>
+    
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 烟花容器 -->
+        <div class="fireworks" id="fireworks"></div>
+        
+        <!-- 文字效果 -->
+        <div class="text-container">
+            <div class="birthday-text" id="birthday-text">生日快乐</div>
+            <div class="blessing-text" id="blessing-text">
+                亲爱的姐姐，<br><br>
+                在这个特别的日子里，我想告诉你，你是我生命中最重要的人之一。
+                感谢你一直以来的照顾、支持和陪伴。无论我遇到什么困难，你总是在我身边给我力量和勇气。<br><br>
+                愿你的生日充满欢笑、爱与惊喜！愿你所有的愿望都能实现，未来的每一天都像今天一样灿烂美好！
+            </div>
+            <div class="signature" id="signature">永远爱你的妹妹 ❤️</div>
+        </div>
+        
+        <!-- 蛋糕和照片区域 -->
+        <div class="content-area" id="content-area">
+            <div class="cake-container">
+                <div class="cake"></div>
+                <div class="cake-top"></div>
+                <div class="candle"></div>
+                <div class="flame"></div>
+            </div>
+            <div class="photo-frame">
+                <div class="photo-placeholder">
+                    姐妹合影位置<br>
+                    (可替换为真实照片)
+                </div>
+                <div class="decorations" id="decorations"></div>
+            </div>
+            <div class="caption">我们永远在一起！</div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成后启动效果
+        window.addEventListener('load', function() {
+            // 隐藏加载提示
+            document.getElementById('loading').style.display = 'none';
+            
+            // 开始烟花效果
+            createInitialFireworks();
+        });
+        
+        // 创建初始烟花效果
+        function createInitialFireworks() {
+            const container = document.getElementById('fireworks');
+            const colors = ['#ff0066', '#ffcc00', '#00ccff', '#ff00cc', '#00ff99', '#ff9900'];
+            
+            // 创建大量小烟花
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.left = Math.random() * 100 + 'vw';
+                    firework.style.top = Math.random() * 100 + 'vh';
+                    firework.style.boxShadow = '0 0 10px ' + colors[Math.floor(Math.random() * colors.length)];
+                    
+                    // 使用兼容性更好的动画方式
+                    firework.style.animation = `fadeOut ${1 + Math.random() * 2}s ease-out forwards`;
+                    container.appendChild(firework);
+                    
+                    setTimeout(() => {
+                        if (firework.parentNode) {
+                            firework.parentNode.removeChild(firework);
+                        }
+                    }, 3000);
+                }, i * 60);
+            }
+            
+            // 3秒后创建大烟花
+            setTimeout(createBigFirework, 3000);
+        }
+        
+        // 创建大烟花效果
+        function createBigFirework() {
+            const container = document.getElementById('fireworks');
+            const colors = ['#ff0066', '#ffcc00', '#00ccff', '#ff00cc'];
+            
+            // 创建中心大烟花
+            const bigFirework = document.createElement('div');
+            bigFirework.className = 'firework big-firework';
+            bigFirework.style.width = '10px';
+            bigFirework.style.height = '10px';
+            bigFirework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            bigFirework.style.left = '50%';
+            bigFirework.style.top = '100vh';
+            bigFirework.style.transform = 'translateX(-50%)';
+            bigFirework.style.boxShadow = '0 0 20px #fff';
+            container.appendChild(bigFirework);
+            
+            // 大烟花爆炸效果
+            setTimeout(() => {
+                // 显示生日快乐文字
+                const text = document.getElementById('birthday-text');
+                text.className = 'birthday-text text-reveal';
+                
+                // 创建爆炸烟花
+                for (let i = 0; i < 80; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'firework';
+                    particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = 50 + Math.random() * 150;
+                    const x = window.innerWidth / 2 + Math.cos(angle) * radius;
+                    const y = window.innerHeight / 2 + Math.sin(angle) * radius;
+                    
+                    particle.style.left = x + 'px';
+                    particle.style.top = y + 'px';
+                    particle.style.animation = `fadeOut ${1 + Math.random() * 2}s ease-out forwards`;
+                    container.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        if (particle.parentNode) {
+                            particle.parentNode.removeChild(particle);
+                        }
+                    }, 3000);
+                }
+                
+                // 移除大烟花
+                if (bigFirework.parentNode) {
+                    bigFirework.parentNode.removeChild(bigFirework);
+                }
+                
+                // 2秒后显示祝福页面
+                setTimeout(showBlessingPage, 2000);
+            }, 2000);
+        }
+        
+        // 显示祝福页面
+        function showBlessingPage() {
+            const blessingText = document.getElementById('blessing-text');
+            const signature = document.getElementById('signature');
+            
+            blessingText.className = 'blessing-text fade-in';
+            
+            setTimeout(() => {
+                signature.className = 'signature fade-in';
+            }, 1000);
+            
+            // 5秒后显示蛋糕和照片
+            setTimeout(showContentArea, 5000);
+        }
+        
+        // 显示蛋糕和照片区域
+        function showContentArea() {
+            const contentArea = document.getElementById('content-area');
+            contentArea.className = 'content-area fade-in';
+            createDecorations();
+        }
+        
+        // 创建装饰爱心和星星
+        function createDecorations() {
+            const decorations = document.getElementById('decorations');
+            const symbols = ['❤', '★', '✦'];
+            
+            for (let i = 0; i < 15; i++) {
+                const decoration = document.createElement('div');
+                decoration.className = Math.random() > 0.5 ? 'heart float-animation' : 'star float-animation';
+                decoration.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                decoration.style.left = Math.random() * 100 + '%';
+                decoration.style.top = Math.random() * 100 + '%';
+                decoration.style.animationDelay = Math.random() * 4 + 's';
+                decoration.style.fontSize = (12 + Math.random() * 15) + 'px';
+                decorations.appendChild(decoration);
+            }
+        }
+        
+        // 处理可能的错误
+        window.addEventListener('error', function(e) {
+            console.log('发生错误:', e.error);
+            // 如果出错，直接显示内容
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content-area').className = 'content-area fade-in';
+        });
+    </script>
+</body>
+</html>
